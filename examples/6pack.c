@@ -428,8 +428,7 @@ int benchmark_speed(int compress_level, const char* input_file) {
     for (j = 0; j < 3; j++) {
       y = 0;
       mbs = GetTickCount();
-      while (GetTickCount() == mbs)
-        ;
+      while (GetTickCount() == mbs);
       mbs = GetTickCount();
       while (GetTickCount() - mbs < 3000) /* 1% accuracy with 18.2 timer */
       {
@@ -451,8 +450,7 @@ int benchmark_speed(int compress_level, const char* input_file) {
     for (j = 0; j < 3; j++) {
       y = 0;
       mbs = GetTickCount();
-      while (GetTickCount() == mbs)
-        ;
+      while (GetTickCount() == mbs);
       mbs = GetTickCount();
       while (GetTickCount() - mbs < 3000) /* 1% accuracy with 18.2 timer */
       {

@@ -9,9 +9,10 @@ jobs:
     timeout-minutes: 10
     steps:
     - uses: actions/checkout@v3
-    - run: sudo apt install -y clang-format-6.0
+    - run: sudo apt-get -y -qq update
+    - run: sudo apt install -y clang-format-18
       name: Install clang-format
-    - run: clang-format-6.0 --version
+    - run: clang-format-18 --version
     - run: bash tools/format-code.sh
       name: Run code formatter
     - run: git diff
