@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      CC: /opt/i686-linux-musl-cross/bin/i686-linux-musl-gcc
+      CC: gcc
     steps:
     - uses: actions/checkout@v3
     - name: Retrieve test compression corpus
@@ -18,23 +18,18 @@ jobs:
         cd enwik
         unzip enwik8.zip
     - run: sudo apt-get -y -qq update
-    - run: sudo apt install -y qemu-user
-    - name: Prepare cross-compiler
-      run: |
-        curl -O https://musl.cc/i686-linux-musl-cross.tgz
-        tar xzf i686-linux-musl-cross.tgz -C /opt
-    - name: Verify compiler version
-      run: /opt/i686-linux-musl-cross/bin/i686-linux-musl-gcc --version
+    - run: sudo apt install -y make gcc-multilib qemu-user
+    - run: gcc --version
     - name: Perform round-trip tests
       run: |
         cd tests
-        make test_roundtrip CFLAGS=-static
+        make test_roundtrip CFLAGS="-static -m32"
         file ./test_roundtrip
         qemu-i386 ./test_roundtrip
     - name: 'Build and run examples: 6pack and 6unpack'
       run: |
         cd examples
-        make CFLAGS=-static
+        make CFLAGS="-static -m32"
         qemu-i386 ./6pack -v
         qemu-i386 ./6pack ../compression-corpus/enwik/enwik8.txt archive.6pk
         qemu-i386 ./6unpack -v
