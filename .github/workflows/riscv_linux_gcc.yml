@@ -5,7 +5,7 @@ on: [push, pull_request]
 jobs:
 
   riscv_linux_gcc:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       CC: /opt/riscv32-linux-musl-cross/bin/riscv32-linux-musl-gcc

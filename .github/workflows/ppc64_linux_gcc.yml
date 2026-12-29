@@ -5,7 +5,7 @@ on: [push, pull_request]
 jobs:
 
   ppc64_linux_gcc:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       CC: /opt/powerpc64-linux-musl-cross/bin/powerpc64-linux-musl-gcc

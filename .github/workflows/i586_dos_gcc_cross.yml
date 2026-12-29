@@ -5,7 +5,7 @@ on: [push, pull_request]
 jobs:
 
   i586_dos_gcc_cross:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       CC: /opt/djgpp/bin/i586-pc-msdosdjgpp-gcc
