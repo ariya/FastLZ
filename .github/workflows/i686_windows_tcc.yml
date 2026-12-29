@@ -14,13 +14,13 @@ jobs:
         git clone https://github.com/ariya/compression-corpus.git
         cd compression-corpus
         cd enwik
-        unzip enwik8.zip
+        7z x enwik8.zip
     - name: Install tcc
       run: |
         echo "D73CF66CEC8C761DE38C7A3D16C9EB0D  tcc.zip" > checksum.md5
         dos2unix checksum.md5
         curl -L -o tcc.zip https://archive.org/download/tinyccompiler/tcc-0.9.27-win64-bin.zip
-        md5sum -c checksum.md5 && unzip -q tcc.zip
+        md5sum -c checksum.md5 && 7z x tcc.zip
     - run: tcc\i386-win32-tcc.exe -v
     - run: cd tests && make roundtrip CC=..\tcc\i386-win32-tcc.exe
       name: Perform round-trip tests

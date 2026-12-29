@@ -14,7 +14,7 @@ jobs:
         git clone https://github.com/ariya/compression-corpus.git
         cd compression-corpus
         cd enwik
-        unzip enwik8.zip
+        7z x enwik8.zip
     - uses: ilammy/msvc-dev-cmd@v1
     - run: cl
     - run: cd tests && mingw32-make -f Makefile.win roundtrip
