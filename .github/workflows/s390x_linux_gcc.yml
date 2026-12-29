@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      CC: /opt/s390x-linux-musl-cross/bin/s390x-linux-musl-gcc
+      CC: s390x-linux-gnu-gcc
     steps:
     - uses: actions/checkout@v3
     - name: Retrieve test compression corpus
@@ -18,13 +18,8 @@ jobs:
         cd enwik
         unzip enwik8.zip
     - run: sudo apt-get -y -qq update
-    - run: sudo apt install -y qemu-user
-    - name: Prepare cross-compiler
-      run: |
-        curl -O http://musl.cc/s390x-linux-musl-cross.tgz
-        tar xzf s390x-linux-musl-cross.tgz -C /opt
-    - name: Verify compiler version
-      run: /opt/s390x-linux-musl-cross/bin/s390x-linux-musl-gcc --version
+    - run: sudo apt install -y make gcc-s390x-linux-gnu libc6-dev-s390x-cross qemu-user
+    - run: s390x-linux-gnu-gcc --version
     - name: Perform round-trip tests
       run: |
         cd tests

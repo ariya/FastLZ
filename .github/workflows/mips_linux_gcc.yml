@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      CC: /opt/mips-linux-musl-cross/bin/mips-linux-musl-gcc
+      CC: mips-linux-gnu-gcc
     steps:
     - uses: actions/checkout@v3
     - name: Retrieve test compression corpus
@@ -18,13 +18,8 @@ jobs:
         cd enwik
         unzip enwik8.zip
     - run: sudo apt-get -y -qq update
-    - run: sudo apt install -y qemu-user
-    - name: Prepare cross-compiler
-      run: |
-        curl -O http://musl.cc/mips-linux-musl-cross.tgz
-        tar xzf mips-linux-musl-cross.tgz -C /opt
-    - name: Verify compiler version
-      run: /opt/mips-linux-musl-cross/bin/mips-linux-musl-gcc --version
+    - run: sudo apt install -y make gcc-mips-linux-gnu libc6-dev-mips-cross qemu-user
+    - run: mips-linux-gnu-gcc --version
     - name: Perform round-trip tests
       run: |
         cd tests

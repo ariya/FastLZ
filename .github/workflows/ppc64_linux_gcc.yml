@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      CC: /opt/powerpc64-linux-musl-cross/bin/powerpc64-linux-musl-gcc
+      CC: powerpc64-linux-gnu-gcc
     steps:
     - uses: actions/checkout@v3
     - name: Retrieve test compression corpus
@@ -18,13 +18,8 @@ jobs:
         cd enwik
         unzip enwik8.zip
     - run: sudo apt-get -y -qq update
-    - run: sudo apt install -y qemu-user
-    - name: Prepare cross-compiler
-      run: |
-        curl -O http://musl.cc/powerpc64-linux-musl-cross.tgz
-        tar xzf powerpc64-linux-musl-cross.tgz -C /opt
-    - name: Verify compiler version
-      run: /opt/powerpc64-linux-musl-cross/bin/powerpc64-linux-musl-gcc --version
+    - run: sudo apt install -y make gcc-powerpc64-linux-gnu libc6-dev-ppc64-cross qemu-user
+    - run: powerpc64-linux-gnu-gcc --version
     - name: Perform round-trip tests
       run: |
         cd tests
