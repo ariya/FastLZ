@@ -1,14 +1,14 @@
-name: riscv_linux_gcc
+name: riscv_linux_clang
 
 on: [push, pull_request]
 
 jobs:
 
-  riscv_linux_gcc:
+  riscv_linux_clang:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      CC: /opt/riscv32-linux-musl-cross/bin/riscv32-linux-musl-gcc
+      CC: /opt/zig-x86_64-linux-0.17.1/zig cc -target riscv32-linux-musl
     steps:
     - uses: actions/checkout@v3
     - name: Retrieve test compression corpus
@@ -21,20 +21,21 @@ jobs:
     - run: sudo apt install -y qemu-user
     - name: Prepare cross-compiler
       run: |
-        curl -O http://musl.cc/riscv32-linux-musl-cross.tgz
-        tar xzf riscv32-linux-musl-cross.tgz -C /opt
+        curl -LO https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
+        echo "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  zig-x86_64-linux-0.17.1.tar.xz" | sha256sum -c
+        tar xJf zig-x86_64-linux-0.17.1.tar.xz -C /opt
     - name: Verify compiler version
-      run: /opt/riscv32-linux-musl-cross/bin/riscv32-linux-musl-gcc --version
+      run: $CC --version
     - name: Perform round-trip tests
       run: |
         cd tests
-        make test_roundtrip CFLAGS=-static
+        make test_roundtrip CFLAGS="-static -O2"
         file ./test_roundtrip
         qemu-riscv32 ./test_roundtrip
     - name: 'Build and run example: 6pack and 6unpack'
       run: |
         cd examples
-        make CFLAGS=-static
+        make CFLAGS="-static -O2"
         qemu-riscv32 ./6pack -v
         qemu-riscv32 ./6pack ../compression-corpus/enwik/enwik8.txt archive.6pk
         qemu-riscv32 ./6unpack -v
