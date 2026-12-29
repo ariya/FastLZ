@@ -61,9 +61,7 @@ static void fastlz_memmove(uint8_t* dest, const uint8_t* src, uint32_t count) {
   } while (--count);
 }
 
-static void fastlz_memcpy(uint8_t* dest, const uint8_t* src, uint32_t count) {
-  return fastlz_memmove(dest, src, count);
-}
+static void fastlz_memcpy(uint8_t* dest, const uint8_t* src, uint32_t count) { fastlz_memmove(dest, src, count); }
 
 #else
 
@@ -140,7 +138,7 @@ static uint32_t flz_cmp(const uint8_t* p, const uint8_t* q, const uint8_t* r) {
 #define HASH_MASK (HASH_SIZE - 1)
 
 static uint16_t flz_hash(uint32_t v) {
-  uint32_t h = (v * 2654435769LL) >> (32 - HASH_LOG);
+  uint32_t h = (v * 2654435769UL) >> (32 - HASH_LOG);
   return h & HASH_MASK;
 }
 
@@ -227,18 +225,21 @@ static int fastlz1_compress(const void* input, int length, void* output) {
 
   uint32_t htab[HASH_SIZE];
   uint32_t seq, hash;
+  uint32_t copy;
+
+  /* we start with literal copy */
+  const uint8_t* anchor = ip;
 
   /* initializes hash table */
   for (hash = 0; hash < HASH_SIZE; ++hash) htab[hash] = 0;
 
-  /* we start with literal copy */
-  const uint8_t* anchor = ip;
   ip += 2;
 
   /* main loop */
   while (FASTLZ_LIKELY(ip < ip_limit)) {
     const uint8_t* ref;
     uint32_t distance, cmp;
+    uint32_t len;
 
     /* find potential match */
     do {
@@ -259,7 +260,7 @@ static int fastlz1_compress(const void* input, int length, void* output) {
       op = flz_literals(ip - anchor, anchor, op);
     }
 
-    uint32_t len = flz_cmp(ref + 3, ip + 3, ip_bound);
+    len = flz_cmp(ref + 3, ip + 3, ip_bound);
     op = flz1_match(len, distance, op);
 
     /* update the hash at match boundary */
@@ -274,7 +275,7 @@ static int fastlz1_compress(const void* input, int length, void* output) {
     anchor = ip;
   }
 
-  uint32_t copy = (uint8_t*)input + length - anchor;
+  copy = (uint8_t*)input + length - anchor;
   op = flz_literals(copy, anchor, op);
 
   return op - (uint8_t*)output;
@@ -362,18 +363,21 @@ static int fastlz2_compress(const void* input, int length, void* output) {
 
   uint32_t htab[HASH_SIZE];
   uint32_t seq, hash;
+  uint32_t copy;
+
+  /* we start with literal copy */
+  const uint8_t* anchor = ip;
 
   /* initializes hash table */
   for (hash = 0; hash < HASH_SIZE; ++hash) htab[hash] = 0;
 
-  /* we start with literal copy */
-  const uint8_t* anchor = ip;
   ip += 2;
 
   /* main loop */
   while (FASTLZ_LIKELY(ip < ip_limit)) {
     const uint8_t* ref;
     uint32_t distance, cmp;
+    uint32_t len;
 
     /* find potential match */
     do {
@@ -403,7 +407,7 @@ static int fastlz2_compress(const void* input, int length, void* output) {
       op = flz_literals(ip - anchor, anchor, op);
     }
 
-    uint32_t len = flz_cmp(ref + 3, ip + 3, ip_bound);
+    len = flz_cmp(ref + 3, ip + 3, ip_bound);
     op = flz2_match(len, distance, op);
 
     /* update the hash at match boundary */
@@ -418,7 +422,7 @@ static int fastlz2_compress(const void* input, int length, void* output) {
     anchor = ip;
   }
 
-  uint32_t copy = (uint8_t*)input + length - anchor;
+  copy = (uint8_t*)input + length - anchor;
   op = flz_literals(copy, anchor, op);
 
   /* marker for fastlz2 */
@@ -490,9 +494,12 @@ int fastlz_compress(const void* input, int length, void* output) {
 }
 
 int fastlz_decompress(const void* input, int length, void* output, int maxout) {
+  int level = 0;
+
   if (length < 1) return 0;
+
   /* magic identifier for compression level */
-  int level = ((*(const uint8_t*)input) >> 5) + 1;
+  level = ((*(const uint8_t*)input) >> 5) + 1;
 
   if (level == 1) return fastlz1_decompress(input, length, output, maxout);
   if (level == 2) return fastlz2_decompress(input, length, output, maxout);
