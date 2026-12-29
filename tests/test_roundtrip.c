@@ -68,16 +68,26 @@ void REF_Level2_decompress(const uint8_t* input, int length, uint8_t* output);
 */
 
 void test_ref_decompressor_level1(const char* name, const char* file_name) {
+  FILE* f;
+  long file_size;
+  long read;
+  uint8_t* file_buffer;
+  uint8_t* compressed_buffer;
+  uint8_t* uncompressed_buffer;
+  int compressed_size;
+  double ratio;
+  int result;
+
 #ifdef LOG
   printf("Processing %s...\n", name);
 #endif
-  FILE* f = fopen(file_name, "rb");
+  f = fopen(file_name, "rb");
   if (!f) {
     printf("Error: can not open %s!\n", file_name);
     exit(1);
   }
   fseek(f, 0L, SEEK_END);
-  long file_size = ftell(f);
+  file_size = ftell(f);
   rewind(f);
 
 #ifdef LOG
@@ -89,8 +99,8 @@ void test_ref_decompressor_level1(const char* name, const char* file_name) {
     return;
   }
 
-  uint8_t* file_buffer = malloc(file_size);
-  long read = fread(file_buffer, 1, file_size, f);
+  file_buffer = malloc(file_size);
+  read = fread(file_buffer, 1, file_size, f);
   fclose(f);
   if (read != file_size) {
     free(file_buffer);
@@ -101,9 +111,9 @@ void test_ref_decompressor_level1(const char* name, const char* file_name) {
 #ifdef LOG
   printf("Compressing. Please wait...\n");
 #endif
-  uint8_t* compressed_buffer = malloc(1.05 * file_size);
-  int compressed_size = fastlz_compress_level(1, file_buffer, file_size, compressed_buffer);
-  double ratio = (100.0 * compressed_size) / file_size;
+  compressed_buffer = malloc(1.05 * file_size);
+  compressed_size = fastlz_compress_level(1, file_buffer, file_size, compressed_buffer);
+  ratio = (100.0 * compressed_size) / file_size;
 #ifdef LOG
   printf("Compressing was completed: %ld -> %ld (%.2f%%)\n", file_size, compressed_size, ratio);
 #endif
@@ -111,7 +121,7 @@ void test_ref_decompressor_level1(const char* name, const char* file_name) {
 #ifdef LOG
   printf("Decompressing. Please wait...\n");
 #endif
-  uint8_t* uncompressed_buffer = malloc(file_size);
+  uncompressed_buffer = malloc(file_size);
   if (uncompressed_buffer == NULL) {
     printf("%25s %10ld  -> %10d  (%.2f%%)  skipped, can't decompress\n", name, file_size, compressed_size, ratio);
     return;
@@ -121,7 +131,7 @@ void test_ref_decompressor_level1(const char* name, const char* file_name) {
 #ifdef LOG
   printf("Comparing. Please wait...\n");
 #endif
-  int result = compare(file_name, file_buffer, uncompressed_buffer, file_size);
+  result = compare(file_name, file_buffer, uncompressed_buffer, file_size);
   if (result == 1) {
     free(uncompressed_buffer);
     exit(1);
@@ -143,16 +153,26 @@ void test_ref_decompressor_level1(const char* name, const char* file_name) {
 */
 
 void test_ref_decompressor_level2(const char* name, const char* file_name) {
+  FILE* f;
+  long file_size;
+  long read;
+  uint8_t* file_buffer;
+  uint8_t* compressed_buffer;
+  uint8_t* uncompressed_buffer;
+  int compressed_size;
+  double ratio;
+  int result;
+
 #ifdef LOG
   printf("Processing %s...\n", name);
 #endif
-  FILE* f = fopen(file_name, "rb");
+  f = fopen(file_name, "rb");
   if (!f) {
     printf("Error: can not open %s!\n", file_name);
     exit(1);
   }
   fseek(f, 0L, SEEK_END);
-  long file_size = ftell(f);
+  file_size = ftell(f);
   rewind(f);
 
 #ifdef LOG
@@ -164,8 +184,8 @@ void test_ref_decompressor_level2(const char* name, const char* file_name) {
     return;
   }
 
-  uint8_t* file_buffer = malloc(file_size);
-  long read = fread(file_buffer, 1, file_size, f);
+  file_buffer = malloc(file_size);
+  read = fread(file_buffer, 1, file_size, f);
   fclose(f);
   if (read != file_size) {
     free(file_buffer);
@@ -176,9 +196,9 @@ void test_ref_decompressor_level2(const char* name, const char* file_name) {
 #ifdef LOG
   printf("Compressing. Please wait...\n");
 #endif
-  uint8_t* compressed_buffer = malloc(1.05 * file_size);
-  int compressed_size = fastlz_compress_level(2, file_buffer, file_size, compressed_buffer);
-  double ratio = (100.0 * compressed_size) / file_size;
+  compressed_buffer = malloc(1.05 * file_size);
+  compressed_size = fastlz_compress_level(2, file_buffer, file_size, compressed_buffer);
+  ratio = (100.0 * compressed_size) / file_size;
 #ifdef LOG
   printf("Compressing was completed: %ld -> %ld (%.2f%%)\n", file_size, compressed_size, ratio);
 #endif
@@ -186,7 +206,7 @@ void test_ref_decompressor_level2(const char* name, const char* file_name) {
 #ifdef LOG
   printf("Decompressing. Please wait...\n");
 #endif
-  uint8_t* uncompressed_buffer = malloc(file_size);
+  uncompressed_buffer = malloc(file_size);
   if (uncompressed_buffer == NULL) {
     printf("%25s %10ld  -> %10d  (%.2f%%)  skipped, can't decompress\n", name, file_size, compressed_size, ratio);
     return;
@@ -200,7 +220,7 @@ void test_ref_decompressor_level2(const char* name, const char* file_name) {
 #ifdef LOG
   printf("Comparing. Please wait...\n");
 #endif
-  int result = compare(file_name, file_buffer, uncompressed_buffer, file_size);
+  result = compare(file_name, file_buffer, uncompressed_buffer, file_size);
   if (result == 1) {
     free(uncompressed_buffer);
     exit(1);
@@ -223,16 +243,26 @@ void test_ref_decompressor_level2(const char* name, const char* file_name) {
   Compare the result with the original file content.
 */
 void test_roundtrip_level1(const char* name, const char* file_name) {
+  FILE* f;
+  long file_size;
+  long read;
+  uint8_t* file_buffer;
+  uint8_t* compressed_buffer;
+  uint8_t* uncompressed_buffer;
+  int compressed_size;
+  double ratio;
+  int result;
+
 #ifdef LOG
   printf("Processing %s...\n", name);
 #endif
-  FILE* f = fopen(file_name, "rb");
+  f = fopen(file_name, "rb");
   if (!f) {
     printf("Error: can not open %s!\n", file_name);
     exit(1);
   }
   fseek(f, 0L, SEEK_END);
-  long file_size = ftell(f);
+  file_size = ftell(f);
   rewind(f);
 
 #ifdef LOG
@@ -244,8 +274,8 @@ void test_roundtrip_level1(const char* name, const char* file_name) {
     return;
   }
 
-  uint8_t* file_buffer = malloc(file_size);
-  long read = fread(file_buffer, 1, file_size, f);
+  file_buffer = malloc(file_size);
+  read = fread(file_buffer, 1, file_size, f);
   fclose(f);
   if (read != file_size) {
     free(file_buffer);
@@ -256,9 +286,9 @@ void test_roundtrip_level1(const char* name, const char* file_name) {
 #ifdef LOG
   printf("Compressing. Please wait...\n");
 #endif
-  uint8_t* compressed_buffer = malloc(1.05 * file_size);
-  int compressed_size = fastlz_compress_level(1, file_buffer, file_size, compressed_buffer);
-  double ratio = (100.0 * compressed_size) / file_size;
+  compressed_buffer = malloc(1.05 * file_size);
+  compressed_size = fastlz_compress_level(1, file_buffer, file_size, compressed_buffer);
+  ratio = (100.0 * compressed_size) / file_size;
 #ifdef LOG
   printf("Compressing was completed: %ld -> %ld (%.2f%%)\n", file_size, compressed_size, ratio);
 #endif
@@ -266,7 +296,7 @@ void test_roundtrip_level1(const char* name, const char* file_name) {
 #ifdef LOG
   printf("Decompressing. Please wait...\n");
 #endif
-  uint8_t* uncompressed_buffer = malloc(file_size);
+  uncompressed_buffer = malloc(file_size);
   if (uncompressed_buffer == NULL) {
     printf("%25s %10ld  -> %10d  (%.2f%%)  skipped, can't decompress\n", name, file_size, compressed_size, ratio);
     return;
@@ -276,7 +306,7 @@ void test_roundtrip_level1(const char* name, const char* file_name) {
 #ifdef LOG
   printf("Comparing. Please wait...\n");
 #endif
-  int result = compare(file_name, file_buffer, uncompressed_buffer, file_size);
+  result = compare(file_name, file_buffer, uncompressed_buffer, file_size);
   if (result == 1) {
     free(uncompressed_buffer);
     exit(1);
@@ -299,16 +329,26 @@ void test_roundtrip_level1(const char* name, const char* file_name) {
   Compare the result with the original file content.
 */
 void test_roundtrip_level2(const char* name, const char* file_name) {
+  FILE* f;
+  long file_size;
+  long read;
+  uint8_t* file_buffer;
+  uint8_t* compressed_buffer;
+  uint8_t* uncompressed_buffer;
+  int compressed_size;
+  double ratio;
+  int result;
+
 #ifdef LOG
   printf("Processing %s...\n", name);
 #endif
-  FILE* f = fopen(file_name, "rb");
+  f = fopen(file_name, "rb");
   if (!f) {
     printf("Error: can not open %s!\n", file_name);
     exit(1);
   }
   fseek(f, 0L, SEEK_END);
-  long file_size = ftell(f);
+  file_size = ftell(f);
   rewind(f);
 
 #ifdef LOG
@@ -320,8 +360,8 @@ void test_roundtrip_level2(const char* name, const char* file_name) {
     return;
   }
 
-  uint8_t* file_buffer = malloc(file_size);
-  long read = fread(file_buffer, 1, file_size, f);
+  file_buffer = malloc(file_size);
+  read = fread(file_buffer, 1, file_size, f);
   fclose(f);
   if (read != file_size) {
     free(file_buffer);
@@ -332,9 +372,9 @@ void test_roundtrip_level2(const char* name, const char* file_name) {
 #ifdef LOG
   printf("Compressing. Please wait...\n");
 #endif
-  uint8_t* compressed_buffer = malloc(1.05 * file_size);
-  int compressed_size = fastlz_compress_level(2, file_buffer, file_size, compressed_buffer);
-  double ratio = (100.0 * compressed_size) / file_size;
+  compressed_buffer = malloc(1.05 * file_size);
+  compressed_size = fastlz_compress_level(2, file_buffer, file_size, compressed_buffer);
+  ratio = (100.0 * compressed_size) / file_size;
 #ifdef LOG
   printf("Compressing was completed: %ld -> %ld (%.2f%%)\n", file_size, compressed_size, ratio);
 #endif
@@ -342,7 +382,7 @@ void test_roundtrip_level2(const char* name, const char* file_name) {
 #ifdef LOG
   printf("Decompressing. Please wait...\n");
 #endif
-  uint8_t* uncompressed_buffer = malloc(file_size);
+  uncompressed_buffer = malloc(file_size);
   if (uncompressed_buffer == NULL) {
     free(file_buffer);
     free(compressed_buffer);
@@ -355,7 +395,7 @@ void test_roundtrip_level2(const char* name, const char* file_name) {
 #ifdef LOG
   printf("Comparing. Please wait...\n");
 #endif
-  int result = compare(file_name, file_buffer, uncompressed_buffer, file_size);
+  result = compare(file_name, file_buffer, uncompressed_buffer, file_size);
   if (result == 1) {
     free(uncompressed_buffer);
     exit(1);
