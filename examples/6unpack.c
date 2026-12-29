@@ -117,7 +117,7 @@ int detect_magic(FILE* f) {
 static unsigned long readU16(const unsigned char* ptr) { return ptr[0] + (ptr[1] << 8); }
 
 static unsigned long readU32(const unsigned char* ptr) {
-  return ptr[0] + (ptr[1] << 8) + (ptr[2] << 16) + (ptr[3] << 24);
+  return ptr[0] + (ptr[1] << 8) + (ptr[2] << 16) + ((unsigned long)ptr[3] << 24);
 }
 
 void read_chunk_header(FILE* f, int* id, int* options, unsigned long* size, unsigned long* checksum,
