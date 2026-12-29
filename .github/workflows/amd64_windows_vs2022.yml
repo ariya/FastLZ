@@ -1,11 +1,11 @@
-name: i686_windows_vs2019
+name: amd64_windows_vs2022
 
 on: [push, pull_request]
 
 jobs:
 
-  i686_windows_vs2019:
-    runs-on: windows-2019
+  amd64_windows_vs2022:
+    runs-on: windows-2022
     timeout-minutes: 10
     steps:
     - uses: actions/checkout@v3
@@ -16,8 +16,6 @@ jobs:
         cd enwik
         unzip enwik8.zip
     - uses: ilammy/msvc-dev-cmd@v1
-      with:
-        arch: x86
     - run: cl
     - run: cd tests && mingw32-make -f Makefile.win roundtrip
       name: Perform round-trip tests
