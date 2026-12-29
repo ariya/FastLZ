@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      CC: /opt/armel-linux-musleabihf-cross/bin/armel-linux-musleabihf-gcc
+      CC: arm-linux-gnueabihf-gcc
     steps:
     - uses: actions/checkout@v3
     - name: Retrieve test compression corpus
@@ -18,13 +18,8 @@ jobs:
         cd enwik
         unzip enwik8.zip
     - run: sudo apt-get -y -qq update
-    - run: sudo apt install -y qemu-user
-    - name: Prepare cross-compiler
-      run: |
-        curl -O https://musl.cc/armel-linux-musleabihf-cross.tgz
-        tar xzf armel-linux-musleabihf-cross.tgz -C /opt
-    - name: Verify compiler version
-      run: /opt/armel-linux-musleabihf-cross/bin/armel-linux-musleabihf-gcc --version
+    - run: sudo apt install -y make gcc-arm-linux-gnueabihf libc6-dev-armhf-cross qemu-user
+    - run: arm-linux-gnueabihf-gcc --version
     - name: Perform round-trip tests
       run: |
         cd tests
