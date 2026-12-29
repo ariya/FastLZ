@@ -5,7 +5,7 @@ on: [push, pull_request]
 jobs:
 
   amd64_macos_clang:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 10
     steps:
     - uses: actions/checkout@v3
