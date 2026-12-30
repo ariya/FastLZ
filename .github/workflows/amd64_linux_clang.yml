@@ -9,6 +9,7 @@ jobs:
     timeout-minutes: 10
     env:
       CC: clang
+      CFLAGS: "-Wall -std=c90 -pedantic-errors"
     steps:
     - uses: actions/checkout@v3
     - name: Retrieve test compression corpus
